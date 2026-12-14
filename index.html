@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#11142c">
+<title>花火野球拳 ｜ HANABI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101426;color:#ffedc9;overflow:hidden;font:bold 17px system-ui}
+canvas,#loading{position:fixed;inset:0;width:100%;height:100%;outline:none;touch-action:none}
+#loading{display:grid;place-content:center;text-align:center;background:linear-gradient(#080d2366,#070922dd),url(cover.jpg) center/cover}
+img,progress{width:min(390px,80vw)}progress{accent-color:#ffb749;height:12px}
+dialog{background:#151c34;color:#ffe1a8;border:1px solid #ecb761;border-radius:22px;width:min(340px,93vw);text-align:center}
+dialog::backdrop{background:#080b1cc7}input,button{font:inherit;border:0;border-radius:10px;padding:12px;margin:7px}
+input{width:92%}button{background:#ffca68;color:#281928;cursor:pointer;padding:10px 20px}
+</style>
+<canvas tabindex="0" id="game"></canvas>
+<div id="loading"><img alt="花火野球拳" src="logo.png"><p id="msg">正在準備花火祭典</p><progress max="1" value="0"></progress></div>
+<dialog><form method="dialog">玩家姓名<p><input maxlength="10" aria-label="玩家姓名" autocomplete="off"></p><button value="ok">確定</button><button value="cancel">取消</button></form></dialog>
+<script src="Build/Web.loader.js"></script>
+<script>
+const canvas=document.querySelector('canvas'),modal=document.querySelector('dialog'),field=document.querySelector('input');
+createUnityInstance(canvas,{
+ dataUrl:"Build/Web.data",frameworkUrl:"Build/Web.framework.js",codeUrl:"Build/Web.wasm",
+ companyName:"KevinChang",productName:"Hanabi Yakyuken",productVersion:"1.0",
+ autoSyncPersistentDataPath:true,matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(devicePixelRatio,2)
+},p=>document.querySelector('progress').value=p).then(app=>{
+ document.querySelector('#loading').remove(); canvas.focus();
+ window.renamePlayer=n=>{field.value=n;modal.showModal();field.select()};
+ modal.onclose=()=>{app.SendMessage('Hanabi','SetName',modal.returnValue==='ok'?field.value:'');canvas.focus()};
+}).catch(e=>document.querySelector('#msg').textContent='載入失敗 '+e)
+</script>
+</html>
